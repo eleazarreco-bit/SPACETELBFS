@@ -903,6 +903,7 @@ var fn_default = async (req) => {
   try {
     const st = getStore("activations"), url = new URL(req.url), pin = process.env.UPLOAD_PIN;
     if (req.method !== "GET" && pin && req.headers.get("x-pin") !== pin) return J({ error: "Wrong or missing PIN" }, 401);
+    if (req.method === "GET" && url.searchParams.get("dir")) return J({ dir: await st.get("directions", { type: "json" }) || [] });
     if (req.method === "GET") {
       const { blobs } = await st.list({ prefix: "d-" });
       const days = blobs.map((b) => b.key.slice(2)).filter((d) => d !== "unknown").sort();
@@ -911,7 +912,12 @@ var fn_default = async (req) => {
       return J({ day, days, rows: await st.get("d-" + day, { type: "json" }) || [] });
     }
     if (req.method === "POST") {
-      const { rows } = await req.json(), by = {};
+      const body = await req.json();
+      if (Array.isArray(body.dir)) {
+        await st.setJSON("directions", body.dir);
+        return J({ dirSaved: true, n: body.dir.length });
+      }
+      const { rows } = body, by = {};
       (rows || []).forEach((r) => {
         (by[dayOf(r[3])] ??= []).push(r);
       });
