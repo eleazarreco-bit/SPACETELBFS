@@ -5,17 +5,17 @@ var getString = (input) => typeof input === "string" ? input : JSON.stringify(in
 var base64Decode = globalThis.Buffer ? (input) => Buffer.from(input, "base64").toString() : (input) => atob(input);
 var base64Encode = globalThis.Buffer ? (input) => Buffer.from(getString(input)).toString("base64") : (input) => btoa(getString(input));
 var getEnvironment = () => {
-  const { Deno, Netlify, process: process2 } = globalThis;
+  const { Deno, Netlify, process } = globalThis;
   return Netlify?.env ?? Deno?.env ?? {
-    delete: (key) => delete process2?.env[key],
-    get: (key) => process2?.env[key],
-    has: (key) => Boolean(process2?.env[key]),
+    delete: (key) => delete process?.env[key],
+    get: (key) => process?.env[key],
+    has: (key) => Boolean(process?.env[key]),
     set: (key, value) => {
-      if (process2?.env) {
-        process2.env[key] = value;
+      if (process?.env) {
+        process.env[key] = value;
       }
     },
-    toObject: () => process2?.env ?? {}
+    toObject: () => process?.env ?? {}
   };
 };
 
@@ -901,8 +901,7 @@ var dayOf = (s) => {
 var J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 var fn_default = async (req) => {
   try {
-    const st = getStore("activations"), url = new URL(req.url), pin = process.env.UPLOAD_PIN;
-    if (req.method !== "GET" && pin && req.headers.get("x-pin") !== pin) return J({ error: "Wrong or missing PIN" }, 401);
+    const st = getStore("activations"), url = new URL(req.url);
     if (req.method === "GET" && url.searchParams.get("dir")) return J({ dir: await st.get("directions", { type: "json" }) || [] });
     if (req.method === "GET") {
       const { blobs } = await st.list({ prefix: "d-" });

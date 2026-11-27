@@ -33,7 +33,7 @@ button:hover,label.b:hover{background:rgba(57,255,20,.12)}#f,#d{display:none}
 #note{grid-column:1/-1;display:none;padding:12px 14px;border-radius:10px;font-size:14px;line-height:1.4;border:1px solid;word-break:break-word}#note.ok{color:var(--g);border-color:var(--g);background:#0a1a07}#note.warn{color:var(--y);border-color:var(--y);background:#171a05}#note.err{color:#ff6b6b;border-color:#ff6b6b;background:#1a0808}
 @media(max-width:900px){body{flex-direction:column;height:auto}#side{width:100%;height:26vh;flex-direction:row;min-height:0;border:0;gap:14px}#bat{flex:0 0 70px;max-height:none;height:100%;margin:0;width:70px}#main{grid-template-columns:1fr}}
 </style></head><body>
-<div id="side"><div style="width:100%"><h1>⚡ ACTIVATION CHARGE</h1><div class="sub">Spacetel (Haitham) · Daily goal 1,400 · v5</div></div>
+<div id="side"><div style="width:100%"><h1>⚡ ACTIVATION CHARGE</h1><div class="sub">Spacetel (Haitham) · Daily goal 1,400 · v6</div></div>
 <div id="bat"><div id="cap"></div><div id="body"><div id="fill"></div><div id="bolt">⚡</div></div></div>
 <div style="text-align:center"><div id="pct">0%</div><div id="cnt">0 / 1,400</div><div id="msg"></div></div></div>
 <div id="main"><div id="bar"><label class="b" for="f">⬆ Upload sales file(s)</label><input id="f" type="file" accept=".xlsx,.xls,.csv" multiple><label class="b" for="d">🧭 Directions</label><input id="d" type="file" accept=".xlsx,.xls" style="display:none"><button id="rs">Reset day</button><span id="live" style="color:var(--g)">●</span><button id="chk">Check server</button><span id="st"></span></div><div id="note"></div>
@@ -61,7 +61,7 @@ function render(){
 const key=r=>r.slice(0,4).join('|');let LOC=[];try{LOC=JSON.parse(localStorage.getItem('loc_rows')||'[]')}catch(e){}
 function addLocal(rs){const s=new Set(LOC.map(key));let n=0;rs.forEach(r=>{if(!s.has(key(r))){s.add(key(r));LOC.push(r);n+=r[5]}});try{localStorage.setItem('loc_rows',JSON.stringify(LOC))}catch(e){}return n}
 function note(c,x){const n=$('note');n.className=c;n.style.display='block';n.textContent=x}
-async function api(m,qs='',body){let r;try{r=await fetch('/api/act'+qs,{method:m,headers:{'content-type':'application/json','x-pin':PIN||''},body:body?JSON.stringify(body):undefined})}catch(e){throw new Error('Network error – cannot reach the server')}
+async function api(m,qs='',body){let r;try{r=await fetch('/api/act'+qs,{method:m,headers:{'content-type':'application/json'},body:body?JSON.stringify(body):undefined})}catch(e){throw new Error('Network error – cannot reach the server')}
  const txt=await r.text();let j=null;try{j=JSON.parse(txt)}catch(e){}
  if(!r.ok){throw Object.assign(new Error((j&&j.error)||(r.status===404?'Server function not found (HTTP 404) – the site was deployed without its Functions. Redeploy via GitHub or Netlify CLI.':'Server error HTTP '+r.status)),{code:r.status})}
  if(!j)throw new Error('Server returned a web page instead of data – the Function is not deployed (redeploy via GitHub or Netlify CLI).');return j}
@@ -69,7 +69,7 @@ async function load(){try{const j=await api('GET');day=j.day;let da=null;try{da=
  const s=JSON.stringify(j.rows)+j.day+(da?da.length:'x')+LOCD.length;if(s!==sig){sig=s;rows=j.rows;setDir(da&&da.length?da:LOCD);render()}
  $('st').textContent=(day?'Showing '+dlabel(day)+' · ':'')+rows.length+' lines · shared · synced '+new Date().toLocaleTimeString();$('live').style.opacity=1;return null}
  catch(e){const s='L'+LOC.length+'/'+LOCD.length;if(s!==sig){sig=s;rows=LOC;day='';setDir(LOCD);render()}$('st').textContent='LOCAL MODE (not shared) · '+rows.length+' lines';$('live').style.opacity=.2;return e.message}}
-async function write(m,qs,body){if(PIN===null){PIN=prompt('Enter upload PIN (leave blank if none set):')||''}try{return await api(m,qs,body)}catch(e){if(e.code===401){PIN=null;e.message='Wrong PIN – try again'}throw e}}
+async function write(m,qs,body){try{return await api(m,qs,body)}catch(e){if(e.code===401){PIN=null;e.message='Wrong PIN – try again'}throw e}}
 function parse(ab){const wb=XLSX.read(ab,{type:'array'});const ws=wb.Sheets['Report_Output']||wb.Sheets[wb.SheetNames[0]];const a=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''});const hi=a.findIndex(r=>r.includes('Product Name'));if(hi<0)throw new Error('"Product Name" column not found – is this the Sales By Product report?');const H=a[hi].map(x=>String(x).trim()),ix=n=>H.indexOf(n),out=[];
  a.slice(hi+1).forEach(r=>{const k=Object.keys(PN).find(c=>PN[c]===String(r[ix('Product Name')]).trim());if(!k||String(r[ix('Refund')]).toLowerCase()==='yes')return;out.push([String(r[ix('Receipt #')]),k,String(r[ix('CTN')]),String(r[ix('Date Created')]),String(r[ix('Location Name')]).trim(),Number(r[ix('Quantity')])||0])});return out}
 $('f').onchange=async e=>{const out=[];let bad=null;
