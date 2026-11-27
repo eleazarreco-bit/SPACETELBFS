@@ -33,7 +33,7 @@ button:hover,label.b:hover{background:rgba(57,255,20,.12)}#f{display:none}
 #note{grid-column:1/-1;display:none;padding:12px 14px;border-radius:10px;font-size:14px;line-height:1.4;border:1px solid;word-break:break-word}#note.ok{color:var(--g);border-color:var(--g);background:#0a1a07}#note.warn{color:var(--y);border-color:var(--y);background:#171a05}#note.err{color:#ff6b6b;border-color:#ff6b6b;background:#1a0808}
 @media(max-width:900px){body{flex-direction:column;height:auto}#side{width:100%;height:26vh;flex-direction:row;min-height:0;border:0;gap:14px}#bat{flex:0 0 70px;max-height:none;height:100%;margin:0;width:70px}#main{grid-template-columns:1fr}}
 </style></head><body>
-<div id="side"><div style="width:100%"><h1>⚡ ACTIVATION CHARGE</h1><div class="sub">Spacetel (Haitham) · Daily goal 1,400 · v3</div></div>
+<div id="side"><div style="width:100%"><h1>⚡ ACTIVATION CHARGE</h1><div class="sub">Spacetel (Haitham) · Daily goal 1,400 · v4</div></div>
 <div id="bat"><div id="cap"></div><div id="body"><div id="fill"></div><div id="bolt">⚡</div></div></div>
 <div style="text-align:center"><div id="pct">0%</div><div id="cnt">0 / 1,400</div><div id="msg"></div></div></div>
 <div id="main"><div id="bar"><label class="b" for="f">⬆ Upload sales file(s)</label><input id="f" type="file" accept=".xlsx,.xls,.csv" multiple><button id="rs">Reset day</button><span id="live" style="color:var(--g)">●</span><button id="chk">Check server</button><span id="st"></span></div><div id="note"></div>
@@ -44,12 +44,12 @@ const $=id=>document.getElementById(id),am=d=>{const m=/\((.*)\)/.exec(d);return
 let rows=[],day='',shown=0,sig='',PIN=null;
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const dlabel=d=>/^\d{8}$/.test(d)?`${+d.slice(6)}-${MON[+d.slice(4,6)-1]}-${d.slice(0,4)}`:d;
-const top=(o,n)=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,n);
+const topN=(o,n)=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,n);
 function list(el,items,tag){const mx=items.length?items[0][1]:1;$(el).innerHTML=items.map((x,i)=>`<div class="r"><i>${i+1}</i><div class="n" title="${esc(x[0])}">${esc(x[0])}${tag?`<small style="color:var(--mu)"> · ${esc(tag(x[0]))}</small>`:''}<div class="bar"><u style="width:${x[1]/mx*100}%"></u></div></div><b>${x[1].toLocaleString()}</b></div>`).join('')||'<div class="r"><i></i><span>No data yet</span></div>'}
 function render(){
  const S={},A={},D={};let h=0;
  rows.forEach(r=>{const d=MAP[r[4]];if(!d||d==='Do Not Consider')return;const q=r[5];S[r[4]]=(S[r[4]]||0)+q;A[am(d)]=(A[am(d)]||0)+q;D[d]=(D[d]||0)+q;if(d===HD)h+=q});
- list('ts',top(S,10),n=>am(MAP[n]));list('ta',top(A,10));list('dw',top(D,20));
+ list('ts',topN(S,10),n=>am(MAP[n]));list('ta',topN(A,10));list('dw',topN(D,20));
  $('fill').style.height=Math.min(100,h/GOAL*100)+'%';
  const t0=shown,t=performance.now();(function f(n){const k=Math.min(1,(n-t)/1800),v=Math.round(t0+(h-t0)*k);$('cnt').textContent=v.toLocaleString()+' / 1,400';$('pct').textContent=Math.round(v/GOAL*100)+'%';if(k<1)requestAnimationFrame(f)})(t);shown=h;
  $('msg').textContent=h>=GOAL?'🔋 GOAL REACHED!':(GOAL-h).toLocaleString()+' to full charge';
